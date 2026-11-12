@@ -267,6 +267,48 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
   box-shadow: 0 0 20px var(--primary-shadow), inset 0 0 30px rgba(255,255,255,0.05);
 }
 
+/* A locked theme still shows its real colours — the point of a thing you have
+   not earned yet is that you can see it. The scrim takes it down to roughly a
+   third so it reads as behind glass rather than disabled, and the price sits on
+   top at full strength because the price is the actionable part. */
+.theme-swatch {
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+.theme-swatch.is-locked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 11, 0.66);
+  pointer-events: none;
+}
+.theme-swatch.is-locked span { opacity: 0.75; }
+.theme-swatch.is-locked .ts-cost,
+.theme-swatch.is-locked span { position: relative; z-index: 1; }
+.ts-cost {
+  font-size: var(--t-2xs);
+  font-weight: var(--w-bold);
+  letter-spacing: .04em;
+  color: var(--heat-4);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+/* Affordable reads as an invitation; unaffordable stays quiet rather than
+   shouting about a number you cannot act on yet. */
+.theme-swatch.is-locked.can-buy { border-color: color-mix(in srgb, var(--heat-4) 55%, transparent); }
+.theme-swatch.is-locked:not(.can-buy) { cursor: default; }
+.theme-swatch.is-locked:not(.can-buy):hover { transform: none; box-shadow: none; }
+
+/* The theme row on the ember shelf: a strip of the actual theme, not a ramp. */
+.em-theme-ramp {
+  display: block;
+  height: 22px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--line);
+}
+
 /* ===== TROPHY CASE ===== */
 
 .trophy-details .hint {

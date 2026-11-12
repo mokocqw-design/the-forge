@@ -906,19 +906,30 @@ let booting = true;   // suppresses persistence during the instant cache-paint a
 // Forge is the default and sits first. The ten below it are colour-only skins
 // over the same material — metal plates, chip radii, heat sparks — because all
 // of that lives in the scale block, not in a theme.
+//
+// They are also the second thing embers buy. A theme you picked from a list of
+// ten on your first afternoon is a settings row; a theme you are still three
+// bosses away from is somewhere to get to, and the app is short of those. The
+// prices below are a ladder, not a wall: the first one lands at about 35 embers
+// of real work — a boss felled and a week held — so the mechanic shows itself
+// early, and the loudest skins sit far enough out to still mean something a
+// year in. Forge is free forever and always will be; nobody is ever locked out
+// of a usable app. See the ember banner further down for why this is the one
+// place that promise was allowed to change.
 const THEMES = [
-  { id: 'forge', name: 'Forge', preview: '#0c0c0f', gradient: 'linear-gradient(135deg, #7c2d12, #fbbf24)' },
-  { id: 'true-black', name: 'True Black', preview: '#030305', gradient: 'linear-gradient(135deg, #38bdf8, #8b5cf6)' },
-  { id: 'crimson-night', name: 'Crimson', preview: '#14060a', gradient: 'linear-gradient(135deg, #ef4444, #f43f5e)' },
-  { id: 'deep-forest', name: 'Deep Forest', preview: '#021a07', gradient: 'linear-gradient(135deg, #22c55e, #14b8a6)' },
-  { id: 'warm-ember', name: 'Warm Ember', preview: '#1a0a02', gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
-  { id: 'royal-purple', name: 'Royal Purple', preview: '#0c0520', gradient: 'linear-gradient(135deg, #a78bfa, #e879f9)' },
-  { id: 'midnight', name: 'Midnight', preview: '#050b1a', gradient: 'linear-gradient(135deg, #3b82f6, #22d3ee)' },
-  { id: 'nord', name: 'Nord', preview: '#0e1320', gradient: 'linear-gradient(135deg, #88c0d0, #b48ead)' },
-  { id: 'synthwave', name: 'Synthwave', preview: '#0d0418', gradient: 'linear-gradient(135deg, #ec4899, #22d3ee)' },
-  { id: 'aurora', name: 'Aurora', preview: '#04140f', gradient: 'linear-gradient(135deg, #2dd4bf, #818cf8)' },
-  { id: 'carbon', name: 'Carbon', preview: '#0a0a0b', gradient: 'linear-gradient(135deg, #8a97a8, #5b6675)' },
+  { id: 'forge', name: 'Forge', cost: 0, note: 'The fire you started with', preview: '#0c0c0f', gradient: 'linear-gradient(135deg, #7c2d12, #fbbf24)' },
+  { id: 'true-black', name: 'True Black', cost: 40, note: 'Nothing but the work', preview: '#030305', gradient: 'linear-gradient(135deg, #38bdf8, #8b5cf6)' },
+  { id: 'carbon', name: 'Carbon', cost: 40, note: 'Grey, and honest about it', preview: '#0a0a0b', gradient: 'linear-gradient(135deg, #8a97a8, #5b6675)' },
+  { id: 'midnight', name: 'Midnight', cost: 75, note: 'The hours nobody sees', preview: '#050b1a', gradient: 'linear-gradient(135deg, #3b82f6, #22d3ee)' },
+  { id: 'nord', name: 'Nord', cost: 75, note: 'Cold light off still water', preview: '#0e1320', gradient: 'linear-gradient(135deg, #88c0d0, #b48ead)' },
+  { id: 'deep-forest', name: 'Deep Forest', cost: 120, note: 'Somewhere older than you', preview: '#021a07', gradient: 'linear-gradient(135deg, #22c55e, #14b8a6)' },
+  { id: 'crimson-night', name: 'Crimson', cost: 120, note: 'The colour of effort', preview: '#14060a', gradient: 'linear-gradient(135deg, #ef4444, #f43f5e)' },
+  { id: 'warm-ember', name: 'Warm Ember', cost: 180, note: 'What the forge leaves behind', preview: '#1a0a02', gradient: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
+  { id: 'royal-purple', name: 'Royal Purple', cost: 180, note: 'Earned, not inherited', preview: '#0c0520', gradient: 'linear-gradient(135deg, #a78bfa, #e879f9)' },
+  { id: 'synthwave', name: 'Synthwave', cost: 260, note: 'Loud, and you paid for it', preview: '#0d0418', gradient: 'linear-gradient(135deg, #ec4899, #22d3ee)' },
+  { id: 'aurora', name: 'Aurora', cost: 260, note: 'The sky doing it for free', preview: '#04140f', gradient: 'linear-gradient(135deg, #2dd4bf, #818cf8)' },
 ];
+function themeById(id) { return THEMES.find((t) => t.id === id) || THEMES[0]; }
 
 // ===== DEVICE DETECTION =====
 function isMobile() {
@@ -1512,7 +1523,12 @@ function questAccent(q, attr) {
 }
 
 // ===== THEME SYSTEM =====
+// A theme you do not own never gets applied — including on boot, where the
+// stored value is whatever was last written and may name something that was
+// bought on a machine whose history this one does not have. Falling back to
+// Forge is always safe: it is free and it is the default.
 function applyTheme(themeId, persist) {
+  if (!themeOwned(themeId)) themeId = 'forge';
   document.documentElement.setAttribute('data-theme', themeId);
   settings.theme = themeId;
   if (persist) patchSettingsSoon({ theme: themeId });
@@ -1527,14 +1543,25 @@ function renderThemeGrid() {
   if (!grid) return;
   grid.innerHTML = '';
   const currentTheme = settings.theme || 'forge';
+  const st = emberState();
+  const balance = emberLedger().balance;
   THEMES.forEach(theme => {
+    const owned = themeOwned(theme.id, st);
+    const afford = balance >= theme.cost;
     const swatch = document.createElement('button');
-    swatch.className = `theme-swatch ${currentTheme === theme.id ? 'active' : ''}`;
+    swatch.className = `theme-swatch ${currentTheme === theme.id ? 'active' : ''}${owned ? '' : ' is-locked'}${!owned && afford ? ' can-buy' : ''}`;
     swatch.style.background = `${theme.gradient}, ${theme.preview}`;
-    swatch.innerHTML = `<span>${theme.name}</span>`;
+    swatch.title = owned ? theme.note : `${theme.note} — ${theme.cost} embers`;
+    swatch.innerHTML = owned
+      ? `<span>${escapeHtml(theme.name)}</span>`
+      : `<span>${escapeHtml(theme.name)}</span><b class="ts-cost">${theme.cost} 🔥</b>`;
     swatch.onclick = () => {
-      applyTheme(theme.id, true);
-      renderThemeGrid();
+      if (owned) { applyTheme(theme.id, true); renderThemeGrid(); return; }
+      // Buying from the grid is deliberate: the swatch IS the price tag, so the
+      // thing you tapped and the thing you bought are the same object. A locked
+      // swatch you cannot afford says so and does nothing.
+      if (!afford) { if (window.FX && FX.badge) FX.badge(`${theme.cost - balance} more`, "Not enough embers"); return; }
+      buyTheme(theme.id);
     };
     grid.appendChild(swatch);
   });
@@ -2099,9 +2126,16 @@ function markSelectedDay() {
  *      already killed, seasons already fallen, streak milestones already
  *      passed. Nothing new has to be tracked, and installing this does not
  *      start you at zero: the ledger reads your whole history on first paint.
- *   2. Nothing that was free becomes paid. Every one of the ten themes stays
- *      free forever. Embers buy FINISHES, which did not exist before this, so
- *      the shop can only ever add.
+ *   2. Nothing that was free becomes paid — AMENDED. This rule was written when
+ *      embers bought finishes only, which did not exist before, so the shop
+ *      could only ever add. Themes are now also bought here, which is the one
+ *      time that promise has been broken, and it was broken deliberately and at
+ *      zero cost: there was no stored history anywhere when it changed, so no
+ *      existing install lost a theme it had been using. Had there been one, the
+ *      right move would have been to grandfather its themes into `embers.themes`
+ *      on migrate rather than to take them back. Forge stays free forever, so
+ *      the app is never unusable, and the rule still holds in the sense that
+ *      matters: nothing you already had was taken away.
  *   3. A finish may change the ramp's hue. It may never change its order.
  *      The heat ramp is the one information channel this app has — monotonic
  *      in luminance, readable in greyscale, meaning "more" without a legend.
@@ -2132,12 +2166,20 @@ const FINISHES = [
 ];
 function finishById(id) { return FINISHES.find((f) => f.id === id) || FINISHES[0]; }
 
+// `owned` is finishes and `themes` is themes, kept in separate lists because
+// the two id spaces collide: "forge" is both the default finish and the default
+// theme, so one shared array could not say which of them you had bought.
 function emberState() {
   const e = (settings && settings.embers) || {};
   return {
     owned: Array.isArray(e.owned) ? e.owned : [],
+    themes: Array.isArray(e.themes) ? e.themes : [],
     active: typeof e.active === "string" ? e.active : "forge",
   };
+}
+function themeOwned(id, st) {
+  const s = st || emberState();
+  return themeById(id).cost === 0 || s.themes.indexOf(id) >= 0;
 }
 // Every ember you have ever earned, and what earned it. Read from history, so
 // this is the same answer on a fresh install as on the machine it happened on.
@@ -2166,8 +2208,12 @@ function emberLedger() {
 
   const earned = rows.reduce((a, r) => a + r.total, 0);
   const st = emberState();
-  const spent = st.owned.reduce((a, id) => a + finishById(id).cost, 0);
-  return { rows, earned, spent, balance: Math.max(0, earned - spent), owned: st.owned, active: st.active };
+  const spent = st.owned.reduce((a, id) => a + finishById(id).cost, 0)
+              + st.themes.reduce((a, id) => a + themeById(id).cost, 0);
+  return {
+    rows, earned, spent, balance: Math.max(0, earned - spent),
+    owned: st.owned, themes: st.themes, active: st.active,
+  };
 }
 
 function buyFinish(id) {
@@ -2199,6 +2245,24 @@ function applyFinish(id) {
   document.documentElement.dataset.finish = f.id;
   if (window.Effigy && Effigy.setHeat) Effigy.setHeat(f.ramp);
   if (window.ForgeStage && ForgeStage.setHeat) ForgeStage.setHeat(f.ramp);
+}
+
+// The theme half of the shelf. Same three rules as a finish: you cannot buy one
+// twice, you cannot buy one you cannot afford, and the free one is never for
+// sale. Buying equips it immediately — a skin you paid for and then had to go
+// and switch on would be two steps for one decision.
+function buyTheme(id) {
+  const t = THEMES.find((x) => x.id === id);
+  const led = emberLedger();
+  if (!t || t.cost === 0 || led.themes.includes(id) || led.balance < t.cost) return false;
+  const themes = led.themes.concat([id]);
+  settings.embers = Object.assign({}, settings.embers || {}, { themes });
+  patchSettingsSoon({ "embers.themes": themes });
+  applyTheme(id, true);
+  if (window.FX && FX.badge) FX.badge(t.name, "Theme unlocked");
+  renderEmbers();
+  renderThemeGrid();
+  return true;
 }
 
 /* ===========================================================================
@@ -2920,15 +2984,32 @@ function renderEmbers() {
     </div>`;
   }).join("");
 
+  const current = settings.theme || "forge";
+  const themeShelf = THEMES.map((t) => {
+    const owned = t.cost === 0 || led.themes.includes(t.id);
+    const on = current === t.id;
+    const afford = led.balance >= t.cost;
+    const action = on ? `<span class="em-state">Worn</span>`
+      : owned ? `<button class="em-buy" type="button" data-theme-wear="${t.id}">Wear</button>`
+      : `<button class="em-buy${afford ? " can" : ""}" type="button" data-theme-buy="${t.id}"${afford ? "" : " disabled"}>${t.cost.toLocaleString()} 🔥</button>`;
+    return `<div class="em-finish${on ? " is-on" : ""}${owned ? " is-owned" : ""}">
+      <div class="em-fin-top"><span class="em-fin-name">${escapeHtml(t.name)}</span>${action}</div>
+      <div class="em-ramp em-theme-ramp" role="img" aria-label="${escapeHtml(t.name)} colours" style="background:${t.gradient}, ${t.preview}"></div>
+      <div class="em-fin-note">${escapeHtml(t.note)}</div>
+    </div>`;
+  }).join("");
+
   host.innerHTML = `
     <div class="em-head">
       <div class="em-bal"><b>${led.balance.toLocaleString()}</b><span>embers to spend</span></div>
       <div class="em-sub">${led.earned.toLocaleString()} earned · ${led.spent.toLocaleString()} spent</div>
     </div>
-    <p class="em-blurb">Embers come from what you already did — every boss you have felled, every season you have put down, every streak mark you have passed. They buy <strong>finishes</strong>: the colour of the fire itself, in the forge, on the effigy and across every heat reading in the app. Every theme stays free.</p>
+    <p class="em-blurb">Embers come from what you already did — every boss you have felled, every season you have put down, every streak mark you have passed. They buy <strong>finishes</strong>, the colour of the fire itself in the forge, on the effigy and across every heat reading in the app, and <strong>themes</strong>, the colour of everything else. Forge is free and always will be.</p>
     <ul class="em-ledger">${ledger}</ul>
     <div class="em-shelf-k">Finishes</div>
     <div class="em-shelf">${shelf}</div>
+    <div class="em-shelf-k">Themes</div>
+    <div class="em-shelf">${themeShelf}</div>
     <p class="em-foot">A finish changes the fire's colour, never its order — the coldest stop is always the coldest. Nothing you can buy here can make your own history harder to read.</p>`;
 
   if (!host._wired) {
@@ -2937,7 +3018,11 @@ function renderEmbers() {
       const buy = e.target.closest("[data-buy]");
       if (buy) { buyFinish(buy.dataset.buy); return; }
       const eq = e.target.closest("[data-equip]");
-      if (eq) equipFinish(eq.dataset.equip);
+      if (eq) { equipFinish(eq.dataset.equip); return; }
+      const tbuy = e.target.closest("[data-theme-buy]");
+      if (tbuy) { buyTheme(tbuy.dataset.themeBuy); return; }
+      const twear = e.target.closest("[data-theme-wear]");
+      if (twear) { applyTheme(twear.dataset.themeWear, true); renderEmbers(); renderThemeGrid(); }
     });
   }
 }

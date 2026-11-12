@@ -109,8 +109,56 @@ assert.ok(/f\.cost\s*>\s*0\s*&&\s*!led\.owned\.includes\(id\)/.test(equip),
   "equipFinish() must refuse a paid finish you do not own — otherwise the shop " +
   "is decoration and every finish is free through the console");
 
+// ---- 6. themes are the second shelf, under the same three rules -----------
+// Themes used to be free and are now bought with embers. That is the one time
+// the "nothing that was free becomes paid" rule has been bent, so the rules
+// that remain have to hold exactly, and the free default has to stay free: an
+// app whose only usable skin is behind a paywall of its own currency would be
+// unusable on day one.
+const themeBlock = APP.slice(APP.indexOf("const THEMES = ["), APP.indexOf("function themeById("));
+assert.ok(themeBlock.length > 100, "THEMES is gone or moved — nothing left to check");
+const themes = [...themeBlock.matchAll(/\{\s*id:\s*'([^']+)'[^}]*?cost:\s*(\d+)[^}]*?\}/g)]
+  .map((m) => ({ id: m[1], cost: Number(m[2]) }));
+assert.ok(themes.length >= 10, `expected every theme to carry a cost, parsed ${themes.length}`);
+
+assert.equal(themes[0].id, "forge", "the first theme must be the one the app falls back to");
+assert.equal(themes[0].cost, 0, "Forge must be free — it is the floor the app is guaranteed usable on");
+assert.equal(themes.filter((t) => t.cost === 0).length, 1,
+  "exactly one theme is free; a second free skin makes the ladder's first rung meaningless");
+
+// Prices climb, so the shelf reads as a ladder rather than a price list.
+const costs = themes.slice(1).map((t) => t.cost);
+assert.deepEqual(costs, costs.slice().sort((a, b) => a - b),
+  "paid themes must be listed cheapest first — the shelf is read top to bottom");
+assert.ok(costs[0] <= 50,
+  "the first paid theme must be reachable early (<=50 embers, about one boss and " +
+  "one week held) or the mechanic never shows itself");
+
+// The two id spaces collide on "forge", so they must not share a list.
+assert.ok(/themes:\s*Array\.isArray\(e\.themes\)/.test(APP),
+  "owned themes must live in embers.themes, separate from embers.owned — both " +
+  "id spaces contain 'forge' and one shared array cannot say which you bought");
+
+const tbuy = APP.slice(APP.indexOf("function buyTheme("), APP.indexOf("function buyTheme(") + 700);
+assert.ok(/led\.themes\.includes\(id\)/.test(tbuy) && /led\.balance\s*<\s*t\.cost/.test(tbuy),
+  "buyTheme() must refuse a theme you already own and one you cannot afford");
+assert.ok(/t\.cost\s*===\s*0/.test(tbuy),
+  "buyTheme() must refuse to sell the free theme — buying it would debit nothing " +
+  "and write a junk entry that later prices could start charging for");
+
+// Applying is the equip path for themes, so the ownership gate lives there.
+const applyT = APP.slice(APP.indexOf("function applyTheme("), APP.indexOf("function renderThemeGrid("));
+assert.ok(/!themeOwned\(themeId\)[\s\S]{0,40}'forge'/.test(applyT),
+  "applyTheme() must fall back to Forge for a theme you do not own — otherwise a " +
+  "stored or console-set value wears a paid skin for free, and the shop is decoration");
+
+// The spend side must count both shelves, or themes are free in practice.
+assert.ok(/st\.themes\.reduce\(\(a, id\) => a \+ themeById\(id\)\.cost, 0\)/.test(ledger),
+  "emberLedger() must subtract the cost of owned THEMES as well as finishes");
+
 console.log(
   "Embers: OK — " + finishes.length + " finishes, every ramp climbs " +
   "(spans " + finishes.map((f) => (lum(f.ramp[5]) - lum(f.ramp[0])).toFixed(2)).join("/") + "), " +
-  "default free, balance derived"
+  themes.length + " themes from " + costs[0] + " to " + costs[costs.length - 1] + " embers, " +
+  "defaults free, balance derived"
 );
