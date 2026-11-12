@@ -175,7 +175,7 @@
      is load-bearing: six labels share the width of a phone, and at --t-xs
      "Character" measures 58px into a 54px cell and ellipses to "Charac…".
      Measured, not guessed — 11px comes to 53px and fits exactly. The audit that
-     moved 103 other off-role 11px declarations up a step moved this one too and
+     moved the other 101 off-role 11px declarations up a step moved these two too and
      reintroduced the clip the comment below had been written to prevent, which
      is the whole argument for writing the reason down next to the value. */
   .tab-label {

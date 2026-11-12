@@ -678,11 +678,23 @@ function renderOnboardingPaths() {
       + `<span class="op-desc">${escapeHtml(p.desc)}</span></button>`;
   }).join("");
 }
+// "Has this person actually done anything here?" — which is a question about
+// VALUES, not about keys. The week blob is pre-seeded with one `false` entry per
+// scheduled occurrence, so a brand-new install opens with ~80 check ids already
+// present. Counting keys therefore answered yes for everybody, onboarding was
+// silently marked done before it ever ran, and the first thing a new user met
+// was somebody else's starter plan under the name "Player One" — with the
+// "Your maker's mark" field, the path chooser, Load sample data and Start blank
+// all unreachable. Same family of bug as the weekly score reading its own blob:
+// a key exists because the app wrote it, not because the user did.
 function hasLoggedData() {
   const weeks = (database && database.weeks) || {};
   return Object.keys(weeks).some((k) => {
     const w = weeks[k];
-    return w && ((w.checks && Object.keys(w.checks).length) || (w.fields && Object.keys(w.fields).length));
+    if (!w) return false;
+    const ticked = Object.values(w.checks || {}).some(Boolean);
+    const written = Object.values(w.fields || {}).some((v) => String(v == null ? "" : v).trim() !== "");
+    return ticked || written;
   });
 }
 function isCustomized() {
@@ -4525,8 +4537,26 @@ function loadWeekFields() {
     else if (el.tagName === "SELECT") el.selectedIndex = 0;
     else if (el.type === "number") el.value = el.defaultValue || 0;
     else if (el.tagName === "TEXTAREA") el.value = "";
+    // Everything else — text inputs, chiefly — used to fall through every branch
+    // and keep whatever the last week put there. Stepping back one week showed
+    // last week's "The work" line as this week's, and because the field is
+    // data-save, editing anything on that screen could then write the carried
+    // value into the wrong week. A week with no value for a field must show
+    // nothing, not the neighbouring week's answer.
+    else el.value = el.defaultValue || "";
   });
+  syncMissionBanner();
   syncLinkedProxies(wk);
+}
+// The week's headline is the one line that says what this week is for, and it
+// is empty by default with nothing anywhere asking you to fill it. Marking the
+// empty state lets the banner read as an open question rather than as a filled
+// field whose text happens to be grey.
+function syncMissionBanner() {
+  const input = document.getElementById("mission");
+  const banner = input && input.closest(".mission-banner");
+  if (!banner) return;
+  banner.classList.toggle("is-unset", !String(input.value || "").trim());
 }
 // Keep linked daily-task proxies in step with the section checkbox they share.
 function syncLinkedProxies(wk) {
@@ -7368,6 +7398,10 @@ function renderTrends() {
 }
 
 function bindEvents() {
+  // The headline's empty/filled state follows what you type, not just what was
+  // loaded, so the invitation disappears the moment you answer it.
+  const missionInput = document.getElementById("mission");
+  if (missionInput) missionInput.addEventListener("input", syncMissionBanner);
   // One save path per control type. A checkbox fires BOTH `input` and `change`,
   // so a listener on each ran the entire live update twice on the app's most
   // common interaction — twice the work on every tick of every task. `input`

@@ -30,9 +30,11 @@
      were ordinary mixed-case text — radar labels, attribute sub-lines, status
      lines, tab labels — which made the app's most common type size its smallest,
      with three times as much 11px text as body text. They were moved to --t-xs,
-     which is where the scale already said captions go. The 58 left are all
-     genuinely uppercase. Before adding a 59th, check that yours is too: at 11px
-     on a near-black ground, tracked caps are legible and a sentence is not. */
+     which is where the scale already said captions go. Of the 60 left, 58 are
+     genuinely uppercase and 2 are `.tab-label` in 04-responsive, a deliberate
+     exception documented at the point of use. Before adding a 61st, check that
+     yours is uppercase: at 11px on a near-black ground, tracked caps are
+     legible and a sentence is not. */
   --t-2xs: 11px;   /* uppercase micro-labels, with tracking */
   --t-xs:  12px;   /* pills, badges, captions */
   --t-sm:  13px;   /* secondary text, hints */
