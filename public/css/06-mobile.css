@@ -84,7 +84,7 @@ html { scroll-padding-top: 84px; }
   .content thead { display: none; }
   .content table { white-space: normal; overflow: visible; }
   .content tbody tr {
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--sf-1);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     padding: 4px 14px 10px;
@@ -237,19 +237,19 @@ html { scroll-padding-top: 84px; }
 .onboard-mark svg { width: 52px; height: 52px; fill: var(--accent-primary); filter: drop-shadow(0 0 14px var(--score-glow)); }
 .onboard-hero h2 { font-size: var(--t-xl); font-weight: var(--w-bold); letter-spacing: -0.02em; margin: 0 0 8px; }
 .onboard-sub { color: var(--muted); font-size: var(--t-md); line-height: 1.55; max-width: 46ch; margin: 0 auto; }
-.onboard-loop { margin: 12px auto 0; max-width: 46ch; font-size: var(--t-sm); font-weight: var(--w-med); line-height: 1.5; color: var(--text); background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 14px; }
+.onboard-loop { margin: 12px auto 0; max-width: 46ch; font-size: var(--t-sm); font-weight: var(--w-med); line-height: 1.5; color: var(--text); background: var(--sf-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 9px 14px; }
 .onboard-field { margin-bottom: 18px; }
 .onboard-field > label { display: block; font-size: var(--t-xs); font-weight: var(--w-bold); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
-#onboardCallsign { width: 100%; padding: 12px 14px; border-radius: var(--r-md); background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--text); font-size: var(--t-md); font-family: inherit; }
+#onboardCallsign { width: 100%; padding: 12px 14px; border-radius: var(--r-md); background: var(--sf-2); border: 1px solid var(--line); color: var(--text); font-size: var(--t-md); font-family: inherit; }
 #onboardCallsign:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--score-glow); }
 .onboard-paths { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .onboard-path {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
   padding: 14px 16px; text-align: left; cursor: pointer;
-  background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--sf-2); border: 1px solid var(--line); border-radius: var(--r-lg);
   transition: all 0.18s cubic-bezier(0.4,0,0.2,1); justify-content: flex-start;
 }
-.onboard-path:hover { background: rgba(255,255,255,0.08); border-color: var(--accent-primary); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
+.onboard-path:hover { background: var(--sf-3); border-color: var(--accent-primary); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.35); }
 .onboard-path .op-name { font-size: var(--t-md); font-weight: var(--w-semi); color: var(--text); }
 .onboard-path .op-desc { font-size: var(--t-xs); line-height: 1.4; color: var(--muted); font-weight: var(--w-med); }
 .onboard-actions { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
@@ -258,7 +258,7 @@ html { scroll-padding-top: 84px; }
 @media (max-width: 560px) { .onboard-paths { grid-template-columns: 1fr; } .onboard-hero h2 { font-size: var(--t-xl); } }
 
 /* Empty state — shown when a section has no items yet (e.g. after "Start blank"). */
-.empty-state { text-align: center; padding: 28px 20px; border: 1px dashed var(--line); border-radius: var(--r-md); background: rgba(255,255,255,0.02); }
+.empty-state { text-align: center; padding: 28px 20px; border: 1px dashed var(--line); border-radius: var(--r-md); background: var(--sf-1); }
 
 /* ===== PURSUIT IDENTITY PICKER (Settings → Pursuits) =====
    Icon + colour for one pursuit, opened from its icon chip. The colour set is
@@ -282,7 +282,7 @@ html { scroll-padding-top: 84px; }
 .pi-icons { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; min-width: 0; }
 .pi-icon {
   display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0;
-  border: 1px solid var(--border); border-radius: var(--r-sm); background: rgba(255,255,255,.03);
+  border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--sf-1);
   color: var(--muted); cursor: pointer; transition: color .12s, border-color .12s, background .12s;
 }
 .pi-icon .ic { width: 15px; height: 15px; }
@@ -315,13 +315,13 @@ html { scroll-padding-top: 84px; }
 .metric-jump {
   display: block; width: 100%; text-align: left; font: inherit; color: inherit;
   cursor: pointer; border-radius: var(--r-md);
-  border: 1px solid var(--line); background: rgba(255,255,255,0.025);
+  border: 1px solid var(--line); background: var(--sf-1);
   transition: border-color .14s, background .14s, transform .14s;
 }
 .metric-jump:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--ac, var(--accent-primary)) 45%, transparent);
-  background: color-mix(in srgb, var(--ac, var(--accent-primary)) 7%, rgba(255,255,255,0.025));
+  background: color-mix(in srgb, var(--ac, var(--accent-primary)) 7%, var(--sf-1));
 }
 .metric-jump:active { transform: translateY(0); }
 .metric-jump .metric-title { display: flex; align-items: center; gap: 7px; }
@@ -395,7 +395,7 @@ html { scroll-padding-top: 84px; }
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--sf-1);
   }
   .char-actions button {
     min-height: 40px;

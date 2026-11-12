@@ -77,7 +77,7 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: conic-gradient(var(--accent-success) 0deg, rgba(255,255,255,0.08) 0deg);
+    background: conic-gradient(var(--accent-success) 0deg, var(--sf-3) 0deg);
     position: relative;
     box-shadow: 0 0 15px var(--score-ring-inset);
     transition: background 0.5s ease-out;
