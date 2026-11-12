@@ -15,7 +15,8 @@ const fingerprint = file => createHash('sha256').update(fs.readFileSync(file)).d
 function metrics(snapshot) {
   const modules = Forge.applyOverlays(Forge.buildBaseModules(snapshot.settings).concat(snapshot.settings.customModules || []), snapshot.settings);
   return Object.fromEntries(Object.entries(snapshot.database.weeks).map(([key, week]) => [key, {
-    xp: Forge.weekXp(week, modules), score: Forge.weekScore(week, modules),
+    xp: Forge.weekXp(week, modules),
+    score: Forge.weekScore(week, modules, { quests: snapshot.settings.quests || [], weekKey: key }),
     tasks: Forge.questWeekStats(week, snapshot.settings.quests || [], key),
   }]));
 }

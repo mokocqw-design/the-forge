@@ -162,7 +162,7 @@
       if (r.xp > 0) weeksActive++;
       xp += r.xp;
       for (const a in r.byAttr) byAttr[a] = (byAttr[a] || 0) + r.byAttr[a];
-      let pct = 0; try { pct = (typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk) : 0; } catch (e) {}
+      let pct = 0; try { pct = (typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk, key) : 0; } catch (e) {}
       if (pct > bestWeek) bestWeek = pct;
     }
     // Mission + weekly-quest bonus tokens earned within the month
@@ -204,7 +204,7 @@
       if (r.xp > 0) weeksActive++;
       xp += r.xp; monthly[ws.getMonth()] += r.xp;
       for (const a in r.byAttr) byAttr[a] = (byAttr[a] || 0) + r.byAttr[a];
-      let pct = 0; try { pct = (typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk) : 0; } catch (e) {}
+      let pct = 0; try { pct = (typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk, key) : 0; } catch (e) {}
       if (pct > bestWeek) bestWeek = pct;
     }
     const dm = (typeof settings !== "undefined" && settings && settings.dailyMissions) ? settings.dailyMissions : {};
@@ -292,7 +292,7 @@
         if (r.hit) cstats[customMods[ci].id].hit++;
       }
       if (wk && typeof calculateWeekScoreData === "function") {
-        const pct = calculateWeekScoreData(wk);
+        const pct = calculateWeekScoreData(wk, key);
         if (pct > bestWeekPct) bestWeekPct = pct;
       }
     }
@@ -379,12 +379,12 @@
     const grade = (typeof settings !== "undefined" && settings && settings.streakGrade) ? settings.streakGrade : 75;
     let streak = 0;
     let d = getStartOfWeek(new Date());
-    const cur = db.weeks[iso(d)] ? calculateWeekScoreData(db.weeks[iso(d)]) : 0;
+    const cur = db.weeks[iso(d)] ? calculateWeekScoreData(db.weeks[iso(d)], iso(d)) : 0;
     if (cur >= grade) streak++;
     d = addDays(d, -7);
     while (true) {
       const wk = db.weeks[iso(d)];
-      const s = wk ? calculateWeekScoreData(wk) : 0;
+      const s = wk ? calculateWeekScoreData(wk, iso(d)) : 0;
       if (s >= grade) { streak++; d = addDays(d, -7); } else break;
     }
     return streak;
@@ -730,7 +730,7 @@
   function weekPct(weekStart) {
     const db = (typeof database !== "undefined") ? database : null;
     const wk = (db && db.weeks) ? db.weeks[iso(weekStart)] : null;
-    return (wk && typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk) : 0;
+    return (wk && typeof calculateWeekScoreData === "function") ? calculateWeekScoreData(wk, iso(weekStart)) : 0;
   }
   // Aggregate month completion, only counting days within [since, upto).
   function monthPct(y, m, since, upto) {
@@ -1587,5 +1587,5 @@
   // RANKS and ATTR_OF_CAT go out read-only: the Character room draws the ladder
   // and says which pursuits feed which attribute, and neither of those should
   // be a second copy of a list the engine already owns.
-  window.Game = { RANKS, ATTR_OF_CAT, render, computeProfile, nextInCategory, levelFromXp, xpForLevel, rankFor, checkXp, xpForCat, attrColorForCat, renderInsignias, renderCabinet, renderHeroTrophies, renderMissions, renderWeeklyQuests, renderQuests, heroClass, weekXp, weekXpBySource, weekXpByAttr, seasonSummary, yearSummary, calcWeekScore: (w) => (typeof calculateWeekScoreData === "function" ? calculateWeekScoreData(w) : 0) };
+  window.Game = { RANKS, ATTR_OF_CAT, render, computeProfile, nextInCategory, levelFromXp, xpForLevel, rankFor, checkXp, xpForCat, attrColorForCat, renderInsignias, renderCabinet, renderHeroTrophies, renderMissions, renderWeeklyQuests, renderQuests, heroClass, weekXp, weekXpBySource, weekXpByAttr, seasonSummary, yearSummary, calcWeekScore: (w, k) => (typeof calculateWeekScoreData === "function" ? calculateWeekScoreData(w, k) : 0) };
 })();

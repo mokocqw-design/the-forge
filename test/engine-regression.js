@@ -120,6 +120,12 @@ console.log(`Fuzz: ${runs} randomized weeks checked — ${fails === 0 ? "OK" : "
 // A scheduled quest is initialized as false in its target week. It counts once
 // toward completion, awards the category's XP once, and attributes that XP to
 // the source pursuit even though the same checkbox is rendered in two places.
+//
+// NOTE on the completion percentages below (13, 11, 50): these calls pass no
+// schedule, so they measure the blob-derived FALLBACK denominator, which is what
+// this file's byte-identity contract with the legacy engine is about. They are
+// not what the app shows. The real denominator — the work a week asked for —
+// is Forge.weekQuestIds(), and test/week-denominator.js is its gate.
 const emptyDays = { Sunday: [], Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [], Saturday: [] };
 const questSettings = {
   dayTemplates: emptyDays,

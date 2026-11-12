@@ -109,6 +109,41 @@
     const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, "0"), d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
+  function isoPlusDays(key, n) {
+    const p = String(key).split("-");
+    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return null;
+    d.setDate(d.getDate() + n);
+    return localIso(d);
+  }
+  // Every quest occurrence a week ASKED FOR, whether or not it was ever touched.
+  //
+  // This is the denominator the weekly completion % is a percentage of, and it
+  // has to be derived from the schedule rather than from the week blob. A check
+  // id only lands in `week.checks` once you tick it, so a denominator read from
+  // the blob's own keys answers "of the work I started, how much did I finish",
+  // which is 100% the moment you finish anything. That is what this function
+  // exists to stop; `test/week-denominator.js` is the gate.
+  //
+  // Weeks start Sunday, so the i-th day of a week is weekday i — no date math is
+  // needed to get the occurrence index, only to ask whether the quest was active.
+  function weekQuestIds(weekKey, quests) {
+    const ids = [];
+    if (!weekKey || !Array.isArray(quests) || !quests.length) return ids;
+    for (let i = 0; i < 7; i++) {
+      const dayKey = isoPlusDays(weekKey, i);
+      if (!dayKey) break;
+      quests.forEach((q) => {
+        if (!q || !questActiveOn(q, dayKey)) return;
+        if (q.scheduleType === "weekly") {
+          if ((q.repeatDays || []).indexOf(i) >= 0) ids.push(questCheckId(q, i));
+        } else if (q.scheduledDate === dayKey) {
+          ids.push(questCheckId(q));
+        }
+      });
+    }
+    return ids;
+  }
   // Retired versions still describe the dates they were active. Legacy archived
   // tasks have no date boundary and retain their original hidden behaviour.
   function questActiveOn(q, date) {
@@ -647,15 +682,25 @@
   }
   function counterField(m) { return m.field || `${m.idPrefix}-count`; }
   function notesField(m) { return m.field || `${m.idPrefix}-notes`; }
-  function weekScore(week, modules) {
+  // `opts.quests` + `opts.weekKey` supply the real quest denominator. When they
+  // are absent the quest ids present in the blob are all this function knows
+  // about — the pre-v4 fallback, and the shape of the bug `weekQuestIds` fixes —
+  // so every live caller passes them. The two sources are UNIONED rather than
+  // swapped: a one-off scheduled in an earlier week but ticked in this one lands
+  // its check here, and dropping it would put a completion in the numerator with
+  // no slot in the denominator. See test/week-denominator.js.
+  function weekScore(week, modules, opts) {
     if (!week || !week.checks) return 0;
     const checks = week.checks, fields = week.fields || {};
+    const scheduled = (opts && opts.quests)
+      ? weekQuestIds(opts.weekKey, opts.quests) : null;
     const set = new Set();          // checkbox ids — deduped, exactly like legacy
     let extraDone = 0, extraTotal = 0;
     (modules || []).forEach((m) => {
       if (!m.countScore) return;     // `enabled` is visibility-only (see note above)
       if (m.type === "daily") {
         legacyBlueprintIds(m, modules).forEach((id) => set.add(id));   // pre-v4 weeks only; no-op otherwise
+        if (scheduled) scheduled.forEach((id) => set.add(id));
         Object.keys(checks).forEach((id) => { if (id.indexOf("quest-") === 0) set.add(id); });
       } else if (m.type === "table") {
         const n = m.checkCount != null ? m.checkCount : (m.rows ? m.rows.length : 0);
@@ -1002,6 +1047,6 @@
     BOSSES, BOSS_ATTR, BOSSES_V1, bossKeyHash, bossForWeek, bossV1ForWeek, resolveBoss, bossDamage,
     DEFAULT_BLUEPRINT, DEFAULT_WORKOUTS, DEFAULT_DIET, DEFAULT_PROJECT_CHECKS, DEFAULT_STUDY_AREAS, DEFAULT_REVIEW,
     SEED_TIMES, SEED_MINUTES, seedDefaults, questMinutesOf, strikesFor, strikesForQuest, urgencyOf, strikesWithUrgency, hitValue, HIT_PERFECT, planLoad, parseQuickTask, DAY_WORDS,
-    slug, taskId, checklistId, questCheckId, questNoteId, questActiveOn, questHasWork, questChangeDate, retireQuest, questOccurrenceRows, questWeekStats, nutritionWeekStats, categoryFor, dailyAttr, dailyAttrKey, taskLinkOf, linkTargetId, linkTargets, linkModule, normLink, linkConsumesDaily, linkedCountDays, questSessionDays, moduleCountValue, migrateModules, buildBaseModules, applyOverlays, scoreIds, weekScore, weekXp,
+    slug, taskId, checklistId, questCheckId, questNoteId, questActiveOn, weekQuestIds, isoPlusDays, questHasWork, questChangeDate, retireQuest, questOccurrenceRows, questWeekStats, nutritionWeekStats, categoryFor, dailyAttr, dailyAttrKey, taskLinkOf, linkTargetId, linkTargets, linkModule, normLink, linkConsumesDaily, linkedCountDays, questSessionDays, moduleCountValue, migrateModules, buildBaseModules, applyOverlays, scoreIds, weekScore, weekXp,
   };
 });

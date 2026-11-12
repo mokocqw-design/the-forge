@@ -1991,9 +1991,13 @@ async function checkAutoRecords(p) {
 // ===== RENDERING =====
 // Weekly completion % — delegated to the module engine (counts every module
 // flagged countScore). Verified byte-identical to the legacy logic.
-function calculateWeekScoreData(weekData) {
+// `weekKey` is not optional in spirit: without it the engine cannot know what
+// the week asked for and falls back to scoring the ids the blob already holds,
+// which reads ~100% forever. Every caller has the key in hand — pass it.
+function calculateWeekScoreData(weekData, weekKey) {
   if (!weekData || !weekData.checks) return 0;
-  return (window.Forge && Forge.weekScore) ? Forge.weekScore(weekData, getModules()) : 0;
+  if (!(window.Forge && Forge.weekScore)) return 0;
+  return Forge.weekScore(weekData, getModules(), { quests: getUnifiedQuests(), weekKey });
 }
 
 // ===== DAILY CONTRIBUTION HEATMAP =====
@@ -3217,7 +3221,7 @@ function updateStreakAndHeatmap() {
   let streak = 0;
   let currentWeekStart = getStartOfWeek(new Date());
   let currentKey = iso(currentWeekStart);
-  let currentScore = database.weeks[currentKey] ? calculateWeekScoreData(database.weeks[currentKey]) : 0;
+  let currentScore = database.weeks[currentKey] ? calculateWeekScoreData(database.weeks[currentKey], currentKey) : 0;
   
   if (currentScore >= grade) streak++;
 
@@ -3225,7 +3229,7 @@ function updateStreakAndHeatmap() {
   while (true) {
     let key = iso(date);
     let data = database.weeks[key];
-    let score = data ? calculateWeekScoreData(data) : 0;
+    let score = data ? calculateWeekScoreData(data, key) : 0;
     if (score >= grade) { streak++; date = addDays(date, -7); }
     else break;
   }
@@ -6864,7 +6868,7 @@ function seasonTrackData(monthStart) {
   while (cur < monthEnd) {
     const key = iso(cur);
     const wk = database.weeks[key];
-    const pct = wk ? calculateWeekScoreData(wk) : 0;
+    const pct = wk ? calculateWeekScoreData(wk, key) : 0;
     const future = cur > thisWeek;
     const live = cur.getTime() === thisWeek.getTime();
     nodes.push({
@@ -7224,7 +7228,7 @@ function renderTrends() {
   const el = document.getElementById("reportContent");
   if (!el) return;
   const weeks = database.weeks || {};
-  const calc = (w) => (window.Game && Game.calcWeekScore) ? Game.calcWeekScore(w) : calculateWeekScoreData(w);
+  const calc = (w, k) => (window.Game && Game.calcWeekScore) ? Game.calcWeekScore(w, k) : calculateWeekScoreData(w, k);
   const wxp = (w) => (window.Game && Game.weekXp) ? Game.weekXp(w) : 0;
   const wxa = (w) => (window.Game && Game.weekXpByAttr) ? Game.weekXpByAttr(w) : {};
   const prof = (window.Game && Game.computeProfile) ? Game.computeProfile() : null;
@@ -7233,7 +7237,7 @@ function renderTrends() {
   const last12 = [];
   for (let i = 11; i >= 0; i--) {
     const d = addDays(cur, -i * 7); const w = weeks[iso(d)];
-    last12.push({ date: d, score: w ? calc(w) : 0, xp: w ? wxp(w) : 0, byAttr: w ? wxa(w) : {} });
+    last12.push({ date: d, score: w ? calc(w, iso(d)) : 0, xp: w ? wxp(w) : 0, byAttr: w ? wxa(w) : {} });
   }
 
   const wdSum = [0, 0, 0, 0, 0, 0, 0], wdN = [0, 0, 0, 0, 0, 0, 0];
@@ -7702,7 +7706,7 @@ function bindEvents() {
       let data = database.weeks[key];
       if (data && data.checks && Object.keys(data.checks).length > 0) {
         validWeeks++;
-        totalScore += calculateWeekScoreData(data);
+        totalScore += calculateWeekScoreData(data, key);
         if (data.fields.wins) wins.push(`- ` + data.fields.wins.replace(/\n/g, ' '));
         if (data.fields.misses) friction.push(`- ` + data.fields.misses.replace(/\n/g, ' '));
       }
