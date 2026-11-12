@@ -25,6 +25,14 @@
 :root {
   /* Type. A ~1.25 ratio from the smallest label to the display size. The floor
      is 11px: 9px uppercase on a near-black ground is not a size, it is a dare. */
+  /* 11px is for UPPERCASE MICRO-LABELS WITH TRACKING, and for nothing else.
+     That was always the stated rule and it had drifted badly: of 161 uses, 103
+     were ordinary mixed-case text — radar labels, attribute sub-lines, status
+     lines, tab labels — which made the app's most common type size its smallest,
+     with three times as much 11px text as body text. They were moved to --t-xs,
+     which is where the scale already said captions go. The 58 left are all
+     genuinely uppercase. Before adding a 59th, check that yours is too: at 11px
+     on a near-black ground, tracked caps are legible and a sentence is not. */
   --t-2xs: 11px;   /* uppercase micro-labels, with tracking */
   --t-xs:  12px;   /* pills, badges, captions */
   --t-sm:  13px;   /* secondary text, hints */

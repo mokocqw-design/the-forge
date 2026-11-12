@@ -314,7 +314,7 @@ h1 {
 .save-state[data-state="queued"] { color:#fbbf24; border-color:rgba(251,191,36,.35); }
 .save-state[data-state="failed"] { color:#f87171; border-color:rgba(248,113,113,.4); }
 .quest-session-notes-wrap { grid-column:1/-1; margin-top:4px; border-top:1px solid rgba(255,255,255,.06); }
-.quest-session-notes-wrap > summary { width:max-content; padding:8px 0 2px; color:var(--muted); font-size: var(--t-2xs); font-weight: var(--w-bold); cursor:pointer; list-style:none; }
+.quest-session-notes-wrap > summary { width:max-content; padding:8px 0 2px; color:var(--muted); font-size: var(--t-xs); font-weight: var(--w-bold); cursor:pointer; list-style:none; }
 .quest-session-notes-wrap > summary::before { content:"+ "; color:var(--ac, var(--accent-primary)); }
 .quest-session-notes-wrap[open] > summary::before { content:"− "; }
 .show-week-btn { width:100%; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:15px 16px; border:1px dashed rgba(255,255,255,.14); border-radius: var(--r-lg); background:var(--sf-1); color:var(--muted); text-align:left; }

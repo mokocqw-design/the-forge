@@ -207,7 +207,7 @@ html { scroll-padding-top: 84px; }
   .boss-meta { flex-wrap: wrap; gap: 4px 10px; }
   .bf-q { max-width: 100%; }
   .boss-taunt { white-space: normal; }
-  .boss-label { font-size: var(--t-2xs); }
+  .boss-label { font-size: var(--t-xs); }
 
   /* --- Trim the hero so the daily quests are a shorter scroll away --- */
   .util-actions { display: none; } /* Export / Import / Reset moved to More */
@@ -422,7 +422,7 @@ html { scroll-padding-top: 84px; }
     gap: 6px;
     padding: 10px 4px;
     border-radius: var(--r-lg);
-    font-size: var(--t-2xs);
+    font-size: var(--t-xs);
   }
   .more-drawer .more-icon { height: 22px; }
   .more-drawer .more-icon .ic { width: 20px; height: 20px; }
