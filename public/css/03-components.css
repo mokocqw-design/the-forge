@@ -23,10 +23,10 @@
   box-shadow: var(--e-2);
 }
 .metric .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom: 16px; }
-.metric-title { font-weight: 700; font-size: var(--t-md); color: #fff; }
+.metric-title { font-weight: var(--w-semi); font-size: var(--t-md); color: #fff; }
 .metric-number { 
   color: var(--gradient-success-text); 
-  font-weight: 800; 
+  font-weight: var(--w-bold); 
   font-size: var(--t-lg); 
   background: var(--gradient-success-bg);
   padding: 4px 10px;
@@ -54,7 +54,7 @@ label.label, .label {
   display:block; 
   color: var(--muted); 
   font-size: var(--t-2xs); 
-  font-weight: 800; 
+  font-weight: var(--w-bold); 
   text-transform: uppercase; 
   letter-spacing: 0.1em; 
 }
@@ -90,11 +90,11 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
   cursor: pointer; 
   border-bottom: 1px solid transparent;
 }
-.day-title { font-weight: 800; font-size: var(--t-lg); letter-spacing: -0.01em; }
+.day-title { font-weight: var(--w-bold); font-size: var(--t-lg); letter-spacing: -0.01em; }
 .day-heading { min-width: 0; }
 .day-subline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
-.date-tag { color: var(--accent-primary); font-size: var(--t-xs); font-weight: 700; }
-.day-remaining { color: var(--muted); font-size: var(--t-xs); font-weight: 700; }
+.date-tag { color: var(--accent-primary); font-size: var(--t-xs); font-weight: var(--w-semi); }
+.day-remaining { color: var(--muted); font-size: var(--t-xs); font-weight: var(--w-semi); }
 .day-remaining:not(:empty)::before { content: "·"; margin-right: 8px; opacity: .6; }
 .day-remaining.is-clear { color: var(--gradient-success-text); }
 .badge, .pill {
@@ -105,7 +105,7 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
   color: var(--text);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: var(--w-semi);
   white-space: nowrap;
 }
 .pill.green { color: var(--pill-green-text); background: var(--pill-green-bg); border-color: var(--pill-green-border); }
@@ -144,7 +144,7 @@ textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
 /* ===== TABLES ===== */
 table { width:100%; border-collapse: separate; border-spacing: 0; overflow:hidden; border-radius: var(--r-md); border: 1px solid var(--line); }
 th, td { padding: 16px; text-align:left; vertical-align: middle; border-bottom: 1px solid var(--line); }
-th { color:var(--muted); font-size: var(--t-xs); font-weight: 700; text-transform:uppercase; letter-spacing:0.05em; background: rgba(0,0,0,0.4); }
+th { color:var(--muted); font-size: var(--t-xs); font-weight: var(--w-bold); text-transform:uppercase; letter-spacing:0.05em; background: rgba(0,0,0,0.4); }
 td { background: rgba(255,255,255,0.02); color:#f8fafc; font-size: var(--t-md); }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: rgba(255,255,255,0.04); }
@@ -152,7 +152,7 @@ tr:hover td { background: rgba(255,255,255,0.04); }
 /* ===== CALENDAR ===== */
 .calendar { display:grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 12px; }
 
-.calendar-cell .dow { font-weight: 800; font-size: var(--t-md); }
+.calendar-cell .dow { font-weight: var(--w-bold); font-size: var(--t-md); }
 .calendar-cell .date { color: var(--muted); font-size: var(--t-sm); margin-bottom: 16px; }
 .calendar-cell.today { 
   border-color: rgba(56,189,248,0.5); 
@@ -204,7 +204,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
   background: transparent;
   color: var(--muted);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: var(--w-semi);
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
@@ -253,7 +253,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 }
 .theme-swatch span {
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: var(--w-semi);
   color: rgba(255,255,255,0.9);
   text-shadow: 0 1px 4px rgba(0,0,0,0.8);
   pointer-events: none;
@@ -360,7 +360,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
   text-decoration: none;
   color: var(--text);
   font-size: var(--t-2xs);
-  font-weight: 700;
+  font-weight: var(--w-semi);
   letter-spacing: 0.01em;
   text-align: center;
 }
@@ -413,7 +413,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 }
 .report-stat-value {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: var(--w-display);
   font-family: 'Outfit', sans-serif;
   background: var(--gradient-brand);
   -webkit-background-clip: text;
@@ -421,7 +421,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 }
 .report-stat-label {
   font-size: var(--t-2xs);
-  font-weight: 700;
+  font-weight: var(--w-semi);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -436,7 +436,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 }
 .report-section-title {
   font-size: var(--t-xs);
-  font-weight: 800;
+  font-weight: var(--w-bold);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent-primary);
@@ -455,7 +455,7 @@ body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hid
 .report-section-body li::before {
   content: '→ ';
   color: var(--accent-primary);
-  font-weight: 700;
+  font-weight: var(--w-semi);
 }
 
 .report-empty {

@@ -1,15 +1,17 @@
 /* Self-hosted fonts (latin) — no external requests, fully offline.
    Paths are root-relative: this file lives under /css/, so a relative
    `fonts/...` would resolve to /css/fonts/ and silently 404. */
-@font-face{font-family:'Outfit';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/outfit-400.woff2') format('woff2');}
-@font-face{font-family:'Outfit';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/outfit-700.woff2') format('woff2');}
-@font-face{font-family:'Outfit';font-style:normal;font-weight:900;font-display:swap;src:url('/fonts/outfit-900.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/inter-400.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/inter-500.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/inter-600.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/inter-700.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/inter-800.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:swap;src:url('/fonts/inter-900.woff2') format('woff2');}
+/* Both of these are VARIABLE fonts with a 100–900 weight axis, so one file
+   serves every weight. They used to be declared nine times — six for Inter,
+   three for Outfit — each @font-face pointing at a differently-named copy of
+   the very same bytes (`md5 public/fonts/*.woff2` returns two distinct hashes
+   for nine files). It rendered correctly, because each rule pinned the axis to
+   the weight it claimed, so nothing looked wrong and nobody re-checked it. The
+   cost was silent and per-visitor: six downloads of an identical 48KB Inter and
+   up to three of a 32KB Outfit, ~300KB of duplicate payload on an app whose
+   entire pitch is that it works offline from one small cache. */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/outfit.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter.woff2') format('woff2');}
 
 /* ===========================================================================
  * SCALE — shape, not colour.
@@ -47,6 +49,40 @@
   /* Space — a 4pt grid. */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
   --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px;
+
+  /* Weight. The scale had sizes, radii, space and elevation and never had this,
+     which is why it was the one axis that drifted: 315 font-weight declarations
+     across the sheet, 269 of them 700 or heavier, and exactly two at 400. The
+     most common weight in the app was 800. When nearly everything is bold,
+     nothing is emphasised — the page has no quiet ground for a heavy thing to
+     stand on, so it reads as loud and flat at the same time.
+
+     Four steps, and the rule is that BODY IS THE DEFAULT. Reach for --w-med to
+     separate a label from its value, --w-bold to title a card, and --w-display
+     only for a figure that is really a picture of a number. If a block of text
+     needs weight to be found, it is in the wrong place on the page — fix the
+     placement, not the weight. */
+  --w-body: 400;
+  --w-med: 500;
+  --w-semi: 600;
+  --w-bold: 700;
+  --w-display: 800;
+
+  /* Surface fill. Elevation had shadows (--e-*) and edges (--edge-*) from the
+     start and they are good; what was missing was the FILL, so every raised
+     thing invented its own. The sheet carries 217 hand-written
+     rgba(255,255,255,α) backgrounds across 46 distinct alphas, including seven
+     ways of writing the same three values (.03 and 0.03, .05 and 0.05, .1 and
+     0.10 and 0.1). Nothing between 0.02 and 0.035 is distinguishable on a
+     near-black ground, so most of that variety is noise that costs depth: three
+     surfaces at three indistinguishable fills read as one flat plane.
+
+     Three steps, because three is how many a card can usefully nest: the panel,
+     the card on it, the row inside the card. Use --sf-1/2/3 with the matching
+     --e-* and the shared --edge. */
+  --sf-1: rgba(255, 255, 255, 0.025);
+  --sf-2: rgba(255, 255, 255, 0.05);
+  --sf-3: rgba(255, 255, 255, 0.085);
 
   /* Elevation. Three steps instead of one 90px-blur shadow used everywhere:
      a resting surface, a raised card, a floating sheet. */
@@ -160,7 +196,7 @@
   --text: #f4f2f0;
   --text-dim: #cbc7c2;
   --muted: #9a948d;
-  --muted-2: #6b6660;
+  --muted-2: #8a847d;   /* 5.3:1 on --bg. Was #6b6660 at 3.4:1 — under AA, and it carried whole sidebar cards. */
   --blue: #f97316;
   --blue-2: #c2410c;
   --green: #f59e0b;
@@ -221,7 +257,7 @@
   --text: #f7fbff;
   --text-dim: #cbd5e1;
   --muted: #94a3b8;
-  --muted-2: #64748b;
+  --muted-2: #7d8b9e;   /* 6.0:1 on this theme's near-black ground. */
   --blue: #38bdf8;
   --blue-2: #2563eb;
   --green: #22c55e;

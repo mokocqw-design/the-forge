@@ -55,7 +55,7 @@
   .context-label {
     display: block;
     font-size: var(--t-2xs);
-    font-weight: 800;
+    font-weight: var(--w-bold);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--muted);
@@ -64,7 +64,7 @@
   .context-week strong, .context-today strong {
     display: block;
     font-size: var(--t-md);
-    font-weight: 700;
+    font-weight: var(--w-semi);
   }
   .context-score {
     display: flex;
@@ -94,7 +94,7 @@
   .mini-ring span {
     position: relative;
     font-size: var(--t-2xs);
-    font-weight: 900;
+    font-weight: var(--w-display);
     font-family: 'Outfit', sans-serif;
   }
   
@@ -172,7 +172,7 @@
   /* Sizes the glyph inside the tab, not type on a scale. */
   .tab-icon { font-size: 22px; line-height: 1; }
   .tab-label {
-    font-size: var(--t-2xs); font-weight: 700; letter-spacing: 0.02em;
+    font-size: var(--t-2xs); font-weight: var(--w-semi); letter-spacing: 0.02em;
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   /* Six labels do not fit at the normal size on a phone. Drop a step rather
