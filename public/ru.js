@@ -245,6 +245,24 @@
     nodes.forEach(n=>{const v=translate(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});
     if(root.nodeType===1){translateAttrs(root);root.querySelectorAll("[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit],input[type=reset]").forEach(translateAttrs);}
   }
+  // Browser-native dialogs are not DOM nodes, so translate their messages here too.
+  if (!window.__forgeRussianDialogs) {
+    window.__forgeRussianDialogs = true;
+    const nativeAlert=window.alert.bind(window);
+    const nativeConfirm=window.confirm.bind(window);
+    window.alert=(message)=>nativeAlert(translate(String(message)));
+    window.confirm=(message)=>nativeConfirm(translate(String(message)));
+  }
+  // Use Russian month/day names wherever the app relies on the browser locale.
+  if (!Date.prototype.__forgeRussianLocale) {
+    const date=Date.prototype.toLocaleDateString;
+    const time=Date.prototype.toLocaleTimeString;
+    const both=Date.prototype.toLocaleString;
+    Date.prototype.toLocaleDateString=function(locales,options){return date.call(this,locales==null?"ru-RU":locales,options);};
+    Date.prototype.toLocaleTimeString=function(locales,options){return time.call(this,locales==null?"ru-RU":locales,options);};
+    Date.prototype.toLocaleString=function(locales,options){return both.call(this,locales==null?"ru-RU":locales,options);};
+    Object.defineProperty(Date.prototype,"__forgeRussianLocale",{value:true});
+  }
   function boot(){
     document.documentElement.lang="ru";
     document.title="The Forge — прокачай свою жизнь";
