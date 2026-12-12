@@ -159,7 +159,7 @@
     var prog = p.xpForNext ? (p.xpIntoLevel / p.xpForNext) : 0;
     ctx.beginPath(); ctx.arc(ox, oy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.04, prog));
     ctx.strokeStyle = accent; ctx.lineCap = "round"; ctx.stroke();
-    ctx.fillStyle = dim; ctx.font = "600 20px " + FONT; ctx.textAlign = "center"; ctx.fillText("LVL", ox, oy - 28);
+    ctx.fillStyle = dim; ctx.font = "600 20px " + FONT; ctx.textAlign = "center"; ctx.fillText("УР.", ox, oy - 28);
     ctx.fillStyle = textc; ctx.font = "800 78px " + FONT; ctx.fillText(String(p.level), ox, oy + 30);
     ctx.textAlign = "left";
 
@@ -262,12 +262,12 @@
     var gdone = 0; goals.forEach(function (go) { if (go.target > 0 && goalCur(go, s, prof) >= go.target) gdone++; });
 
     var tiles = [
-      { v: Number(s.xp).toLocaleString(), k: "XP earned", c: accent },
-      { v: cap(topName), k: "Top attribute", c: topColor },
-      { v: String(s.weeksActive), k: "Active weeks", c: textc },
-      { v: s.bestWeek + "%", k: "Best week", c: textc },
-      { v: String(s.trophies), k: "Trophies", c: "#fbbf24" },
-      { v: String(s.insignias), k: "Insignias", c: accent2 },
+      { v: Number(s.xp).toLocaleString(), k: "Получено опыта", c: accent },
+      { v: cap(topName), k: "Главная характеристика", c: topColor },
+      { v: String(s.weeksActive), k: "Активные недели", c: textc },
+      { v: s.bestWeek + "%", k: "Лучшая неделя", c: textc },
+      { v: String(s.trophies), k: "Трофеи", c: "#fbbf24" },
+      { v: String(s.insignias), k: "Знаки отличия", c: accent2 },
     ];
     var gx = 64, gy = 252, gw = W - 128, cols = 3, gap = 20, tw = (gw - gap * (cols - 1)) / cols, th = 128;
     tiles.forEach(function (t, i) {
@@ -278,7 +278,7 @@
       ctx.fillStyle = dim; ctx.font = "600 20px " + FONT; ctx.fillText(t.k, x + 24, y + 102);
     });
     ctx.fillStyle = dim; ctx.font = "500 18px " + FONT; ctx.textAlign = "left";
-    if (goals.length) ctx.fillText("Goals achieved: " + gdone + " / " + goals.length, 64, H - 40);
+    if (goals.length) ctx.fillText("Достигнутые цели: " + gdone + " / " + goals.length, 64, H - 40);
     ctx.textAlign = "right"; ctx.fillText("github.com/ycianno/the-forge", W - 64, H - 40); ctx.textAlign = "left";
     return c;
 
@@ -339,12 +339,12 @@
     });
 
     var tiles = [
-      { v: Number(s.xp).toLocaleString(), k: "Total XP", c: accent },
-      { v: cap(topName), k: "Top attribute", c: topColor },
-      { v: (s.bestMonthIndex >= 0 ? MON[s.bestMonthIndex] : "—"), k: "Best month", c: textc },
-      { v: String(s.monthsActive), k: "Active months", c: textc },
-      { v: String(s.trophies), k: "Trophies", c: "#fbbf24" },
-      { v: String(s.insignias), k: "Insignias", c: accent2 },
+      { v: Number(s.xp).toLocaleString(), k: "Всего опыта", c: accent },
+      { v: cap(topName), k: "Главная характеристика", c: topColor },
+      { v: (s.bestMonthIndex >= 0 ? MON[s.bestMonthIndex] : "—"), k: "Лучший месяц", c: textc },
+      { v: String(s.monthsActive), k: "Активные месяцы", c: textc },
+      { v: String(s.trophies), k: "Трофеи", c: "#fbbf24" },
+      { v: String(s.insignias), k: "Знаки отличия", c: accent2 },
     ];
     var gx = 64, gy = 340, gw = W - 128, tg = 20, tw = (gw - tg * 2) / 3, th = 100;
     tiles.forEach(function (t, i) {

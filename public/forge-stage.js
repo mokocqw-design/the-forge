@@ -296,7 +296,7 @@
     if (!reduceMotion) {
       stage.rings.push({ x: p.x, y: p.y, r: 5, life: 0.5, life0: 0.5, w: 2 });
     }
-    nums(p.x, p.y - 30, need === 1 ? "THE HOUR · 1 BLOW" : need + " BLOWS", HEAT[4], 12);
+    nums(p.x, p.y - 30, need === 1 ? "ЧАС · 1 УДАР" : need + " УДАРS", HEAT[4], 12);
   }
 
   // ----- input -------------------------------------------------------------
@@ -493,7 +493,7 @@
       // stacked on one hit is noise, and the rarer thing wins.
       if (perfect) nums(hx, hy - 26, "PERFECT", HEAT[5], 15);
       else if (clean && stage.combo >= 3) {
-        nums(hx, hy - 26, stage.combo + "× RHYTHM", HEAT[5], 13);
+        nums(hx, hy - 26, stage.combo + "× РИТМ", HEAT[5], 13);
       }
     }
     // Each blow costs heat, and a perfect one costs least — which is what makes
@@ -720,8 +720,8 @@
       ctx.fillRect(cx - 4, cy - 3, 8, 6);
     }
     ctx.globalAlpha = 1;
-    label("THE FIRE", F.x, F.y + 54 * k + 12, "rgba(255,255,255,0.30)");
-    if (stage.streak > 0) label(stage.streak + "-DAY STREAK", F.x, F.y + 54 * k + 30, HEAT[3]);
+    label("ОГОНЬ", F.x, F.y + 54 * k + 12, "rgba(255,255,255,0.30)");
+    if (stage.streak > 0) label(stage.streak + "-ДНЕВНАЯ СЕРИЯ", F.x, F.y + 54 * k + 30, HEAT[3]);
   }
 
   function drawAnvil() {
@@ -802,11 +802,11 @@
       // window is about a second wide and an unannounced bonus is not a skill,
       // it is a coincidence you eventually notice.
       label(ready && left > 1
-              ? left + " LEFT · STRIKE NOW FOR 2"
-              : left + (left === 1 ? " STRIKE LEFT" : " STRIKES LEFT"),
+              ? left + " ОСТАЛОСЬ · УДАРЬ СЕЙЧАС, ЧТОБЫ НАНЕСТИ 2 УДАРА"
+              : left + (left === 1 ? " УДАРОВ ОСТАЛОСЬ" : " УДАРОВ ОСТАЛОСЬ"),
             p.x, ty + 18, ready ? HEAT[5] : HEAT[4], 10);
     } else if (p.state === "rack") {
-      // Say the cost on the rack, so "this one is one blow" is something you
+      // Say the cost on the rack, so "для этого достаточно одного удара" is something you
       // can see before you commit to it — and say *why* when the clock is the
       // reason, because a number that changes on its own is a bug until it is
       // explained.
@@ -817,18 +817,18 @@
       // meant that on a phone — where there is no cursor — most of the rack
       // simply never said what anything was worth. Every piece states its cost
       // now; the clock only changes the wording and the colour.
-      var blows = p.need + (p.need === 1 ? " BLOW" : " BLOWS");
+      var blows = p.need + (p.need === 1 ? " УДАР" : " УДАРS");
       var cap, col;
       if (p.urg === "late")      { cap = "! " + blows;       col = HEAT[4]; }
-      else if (p.urg === "hot")  { cap = "NOW · " + blows;   col = HEAT[3]; }
-      else if (p.urg === "warm") { cap = "SOON · " + blows;  col = HEAT[2]; }
+      else if (p.urg === "hot")  { cap = "СЕЙЧАС · " + blows;   col = HEAT[3]; }
+      else if (p.urg === "warm") { cap = "СКОРО · " + blows;  col = HEAT[2]; }
       else                       { cap = blows;              col = "rgba(255,255,255,0.34)"; }
       // Under the cursor it also says what it pays, which is the one thing
       // there is never room for otherwise.
       if (stage.hovering === p) { cap = blows + " · +" + p.xp; col = "rgba(255,255,255,0.62)"; }
       label(fit(cap, stage.RACK_STEP - 16, 9), p.x, ty + 14, col, 9);
     }
-    if (p.state === "fire") label("HEATING…", p.x, ty + 18, HEAT[3], 10);
+    if (p.state === "fire") label("РАЗОГРЕВ…", p.x, ty + 18, HEAT[3], 10);
   }
 
   // The trough. A dark slab of water that catches the light off the fire.
@@ -891,7 +891,7 @@
     var done = stage.pieces.filter(function (p) {
       return p.state === "shelf" || p.state === "toShelf";
     }).length;
-    label(done ? "FINISHED · " + done : "FINISHED", S.x, S.y - 38, done ? HEAT[4] : "rgba(255,255,255,0.30)");
+    label(done ? "ЗАВЕРШЕНО · " + done : "FINISHED", S.x, S.y - 38, done ? HEAT[4] : "rgba(255,255,255,0.30)");
   }
 
   function drawRackLine() {
@@ -901,8 +901,8 @@
     ctx.fillRect(inset, stage.RACK_Y + 48, stage.W - inset * 2, 1.5);
     // The long caption does not fit a phone, and a caption that runs off both
     // edges teaches nothing. Say the shorter half of it instead.
-    var cap = stage.narrow ? "THE DAY'S WORK" : "THE DAY'S WORK — TAP A PIECE TO PUT IT IN THE FIRE";
-    if (stage.waiting > 0) cap += " · +" + stage.waiting + " WAITING";
+    var cap = stage.narrow ? "THE DAY'S WORK" : "THE DAY'S WORK — TAP A PIECE TO PUT IT IN ОГОНЬ";
+    if (stage.waiting > 0) cap += " · +" + stage.waiting + " ОЖИДАНИЕ";
     label(cap, stage.W / 2, stage.RACK_Y + 66, "rgba(255,255,255,0.26)", 10);
   }
 
@@ -995,12 +995,12 @@
       .map(function (p) { return p.ty; })) : stage.SHELF.y - 26;
     var roomForHint = hintY > shelfBottom + 20;
     if (!stage.pieces.length) {
-      label("NOTHING ON THE RACK", stage.ANVIL.x, roomForHint ? hintY : stage.RACK_Y, "rgba(255,255,255,0.22)");
+      label("НА ПОЛКЕ ПУСТО", stage.ANVIL.x, roomForHint ? hintY : stage.RACK_Y, "rgba(255,255,255,0.22)");
     } else if (!onAnvil() && !inFire()) {
       if (stage.pieces.some(function (p) { return p.state === "rack"; })) {
-        if (roomForHint) label("THE ANVIL IS EMPTY", stage.ANVIL.x, hintY, "rgba(255,255,255,0.22)");
+        if (roomForHint) label("НАКОВАЛЬНЯ ПУСТА", stage.ANVIL.x, hintY, "rgba(255,255,255,0.22)");
       } else {
-        label("THE DAY IS CLEARED", stage.ANVIL.x, roomForHint ? hintY : stage.RACK_Y, HEAT[4], 14);
+        label("ДЕНЬ ЗАКРЫТ", stage.ANVIL.x, roomForHint ? hintY : stage.RACK_Y, HEAT[4], 14);
       }
     }
   }
